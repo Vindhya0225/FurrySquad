@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Signup{% endblock %}
+
+{% block content %}
+<style>
+  /* Full background like other pages */
+body {
+  background: url("{{ url_for('static', filename='images/dash.jpg') }}") center center / cover no-repeat fixed;
+  font-family: "Poppins", sans-serif;
+  color: #fff;
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Auth container */
+.auth-container {
+  background: rgba(0, 0, 0, 0.65);
+  padding: 40px;
+  border-radius: 15px;
+  text-align: center;
+  width: 350px;
+  box-shadow: 0 4px 25px rgba(0,0,0,0.5);
+}
+
+/* Heading */
+.auth-container h2 {
+  font-size: 2rem;
+  color: #ffd166;
+  margin-bottom: 20px;
+  font-family: "Playfair Display", serif;
+}
+
+/* Form inputs */
+.auth-form label {
+  display: block;
+  text-align: left;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.auth-form input,
+.auth-form select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  margin-bottom: 15px;
+  outline: none;
+}
+
+/* Button */
+.auth-form button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(45deg, #ffd166, #ff6b6b);
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.auth-form button:hover {
+  transform: scale(1.05);
+}
+
+</style>
+<div class="auth-container">
+  <h2>Signup</h2>
+  <form method="POST" action="{{ url_for('main.signup') }}" class="auth-form">
+    <label>Username</label>
+    <input type="text" name="username" required>
+
+    <label>Email</label>
+    <input type="email" name="email" required>
+
+    <label>Password</label>
+    <input type="password" name="password" required>
+
+    <label>Role</label>
+    <select name="role" required>
+      <option value="user">User</option>
+      <option value="help_center">Help Center</option>
+      <option value="admin">Admin</option>
+    </select>
+
+    <label>Location (help centers only)</label>
+    <input type="text" name="location" placeholder="e.g. Matunga">
+
+    <button type="submit">Create Account</button>
+  </form>
+</div>
+{% endblock %}

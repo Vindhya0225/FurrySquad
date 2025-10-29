@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}Animal Assist{% endblock %}</title>
+  <style>
+    /* --- Basic Reset --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #fcfdfd;
+      min-height: 100vh;
+    }
+
+    /* --- Navbar Container --- */
+    header {
+      position: fixed;
+      top: -70px; /* hidden initially except hover zone */
+      left: 0;
+      width: 100%;
+      height: 70px;
+      background: linear-gradient(90deg, #397e11f5, #13878b); /* gradient color */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: top 0.4s ease-in-out;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* --- Slide down when hovering near top --- */
+    body:hover header {
+      top: 0;
+    }
+
+    /* --- Inner container for logo + nav --- */
+    .navbar-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 90%;
+      max-width: 1200px;
+    }
+
+    /* --- Logo styling --- */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;               /* spacing between logo and title */
+      flex-shrink: 0;          /* prevent logo/title from shrinking */
+    }
+
+    .logo img {
+      height: 60px;
+      width: auto;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .site-title {
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      white-space: nowrap;      /* keep text on one line */
+      font-family: 'Playfair Display', serif;
+      margin: 0;
+    }
+
+
+    /* --- Navbar Links --- */
+    nav {
+      display: flex;
+      gap: 30px; /* equal spacing between links */
+    }
+
+    nav a {
+      color: rgb(251, 251, 252);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.05);
+      color: #ffcc00;
+    }
+
+    /* --- Flash messages --- */
+    .flashes {
+      list-style: none;
+      margin-top: 100px;
+      padding: 10px 20px;
+    }
+
+    .flash {
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    .flash.success {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .flash.danger {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    /* --- Main Section --- */
+    main {
+      padding: 120px 20px 40px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="navbar-container">
+      <div class="logo">
+        <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Logo">
+        <h1 class="site-title">FurrySquad</h1>
+      </div>
+      <nav>
+        <a href="{{ url_for('main.index') }}">Home</a>
+        <a href="{{ url_for('main.predict') }}">Predict</a>
+        <a href="{{ url_for('main.help_center_post') }}">Help Center</a>
+        <a href="{{ url_for('main.lost_pets') }}">Lost Pets</a>
+
+        {% if current_user.is_authenticated %}
+          {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('main.admin_dashboard') }}">Admin Dashboard</a>
+          {% elif current_user.role == 'help_center' %}
+            <a href="{{ url_for('main.help_center_dashboard') }}">Help Center Dashboard</a>
+          {% endif %}
+          <a href="{{ url_for('main.logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('main.login') }}">Login</a>
+          <a href="{{ url_for('main.signup') }}">Signup</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, msg in messages %}
+            <li class="flash {{ category }}">{{ msg }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

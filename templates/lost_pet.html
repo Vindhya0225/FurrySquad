@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Lost Pets{% endblock %}
+
+{% block content %}
+<div class="lostpets-container">
+    <h2>Report Lost Pet</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="lostpet-form">
+        <label>Image</label>
+        <input type="file" name="image" accept="image/*" required>
+
+        <label>Last seen location</label>
+        <input type="text" name="location" placeholder="Location" required>
+
+        <label>Contact number</label>
+        <input type="text" name="contact" placeholder="Phone" required>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <hr>
+
+    <h3>Lost Pets Feed</h3>
+    <div id="lost-pets-container"></div>
+
+    <div id="petDialog" class="hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-60">
+        <div class="dialog-box">
+            <button id="closeDialog" class="close-btn">&times;</button>
+
+            <img id="petImage" src="" width="250">
+            <p><strong>Location:</strong> <span id="petLocation"></span></p>
+            <p><strong>Contact:</strong> <span id="petContact"></span></p>
+            <p><strong>Seen:</strong> <span id="seenCount"></span> |
+               <strong>Shared:</strong> <span id="sharedCount"></span></p>
+
+            <button id="shareBtn">Share</button>
+            <button id="contactBtn">Contact Owner</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadLostPets() {
+        const res = await fetch("/lost_pets_list");
+        const data = await res.json();
+        const container = document.getElementById("lost-pets-container");
+
+        container.innerHTML = "";
+
+        data.forEach(pet => {
+            const div = document.createElement("div");
+            div.innerHTML = `
+                <div class="lost-pet">
+                    <img src="/static/uploads/${pet.image}" width="180">
+                    <p><strong>${pet.username}</strong></p>
+                    <button class="scroll-btn" 
+                            data-id="${pet.id}" 
+                            data-img="${pet.image}" 
+                            data-location="${pet.location}" 
+                            data-contact="${pet.contact}" 
+                            data-seen="${pet.seen}" 
+                            data-shared="${pet.shared}">
+                        ⬆️
+                    </button>
+                </div>
+                <hr>
+            `;
+            container.appendChild(div);
+        });
+
+        document.querySelectorAll('.scroll-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.id;
+
+                await fetch(`/update_seen/${id}`, { method: "POST" });
+
+                document.getElementById("petImage").src = `/static/uploads/${btn.dataset.img}`;
+                document.getElementById("petLocation").innerText = btn.dataset.location;
+                document.getElementById("petContact").innerText = btn.dataset.contact;
+                document.getElementById("seenCount").innerText = parseInt(btn.dataset.seen) + 1;
+                document.getElementById("sharedCount").innerText = btn.dataset.shared;
+
+                document.getElementById("petDialog").classList.remove("hidden");
+
+                document.getElementById("shareBtn").onclick = async () => {
+                    const res = await fetch(`/update_shared/${id}`, { method: "POST" });
+                    const data = await res.json();
+                    document.getElementById("sharedCount").innerText = data.shared;
+                };
+
+                document.getElementById("contactBtn").onclick = async () => {
+                    await fetch(`/notify_contact/${id}`, { method: "POST" });
+                    alert("Owner notified!");
+                };
+            });
+        });
+    }
+
+    document.getElementById("closeDialog").onclick = () => {
+        document.getElementById("petDialog").classList.add("hidden");
+    };
+
+    loadLostPets();
+</script>
+
+<style>
+    body {
+        background: url("{{ url_for('static', filename='images/bg.jpg') }}") center/cover no-repeat;
+        height: 100vh;           /* makes it fill full viewport height */
+        width: 100%;
+        
+        color: #050505;
+        text-align: center;
+    }
+
+    .lostpets-container {
+        background: linear-gradient(135deg, #a8edea, #fed6e3);
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        max-width: 800px;
+        margin: 40px auto;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        font-family: "Poppins", sans-serif;
+    }
+
+    h2, h3 {
+        color: #0a3e68;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .lostpet-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .lostpet-form input[type="text"],
+    .lostpet-form input[type="file"] {
+        width: 70%;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+    }
+
+    .lostpet-form button {
+        background: #6a11cb;
+        background: linear-gradient(135deg, #29bec4, #0d7746);
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s ease;
+    }
+
+    .lostpet-form button:hover {
+        opacity: 0.9;
+        background: linear-gradient(135deg, #ff6b6b, #ff9f43);
+    }
+
+    .lost-pet {
+        display: inline-block;
+        text-align: center;
+        margin: 15px;
+        background: white;
+        padding: 12px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .scroll-btn {
+        font-size: 22px;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .dialog-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        width: 350px;
+        text-align: center;
+        position: relative;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 20px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #555;
+    }
+
+    #petDialog button {
+        background: #ff758c;
+        background: linear-gradient(90deg, #ff7eb3, #ff758c);
+        color: white;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 6px;
+        margin: 6px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    #petDialog button:hover {
+        opacity: 0.9;
+    }
+
+    .hidden {
+        display: none;
+    }
+</style>
+
+{% endblock %}

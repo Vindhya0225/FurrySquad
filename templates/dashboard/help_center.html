@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Help Center Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  /* Background same as index */
+body {
+  background: url("{{ url_for('static', filename='images/dash.jpg') }}") center center / cover no-repeat fixed;
+  font-family: "Poppins", sans-serif;
+  color: #fff;
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* Centered container */
+.dashboard-container {
+  background: rgba(0, 0, 0, 0.55);
+  padding: 40px;
+  border-radius: 15px;
+  max-width: 900px;
+  margin: 80px auto;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+/* Heading */
+.dashboard-container h2 {
+  font-size: 2rem;
+  margin-bottom: 25px;
+  font-family: "Playfair Display", serif;
+  color: #ffd166;
+}
+
+/* Post cards */
+.post-card {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.post-image {
+  width: 100%;
+  max-width: 300px;
+  border-radius: 10px;
+  display: block;
+  margin: 0 auto 15px;
+}
+
+.post-details p {
+  margin: 5px 0;
+}
+
+/* Form styling */
+textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: none;
+  padding: 10px;
+  resize: none;
+  outline: none;
+}
+
+button {
+  margin-top: 10px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(45deg, #ffd166, #ff6b6b);
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+/* No post message */
+.no-posts {
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #ddd;
+}
+
+</style>
+<div class="dashboard-container">
+  <h2>Help Center Dashboard — Posts for {{ current_user.location }}</h2>
+
+  {% if posts %}
+    {% for post in posts %}
+      <div class="post-card">
+        {% set imgname = (post.image_path.split('/')[-1] if '/' in post.image_path else post.image_path.split('\\')[-1]) %}
+        <img src="{{ url_for('static', filename='uploads/' + imgname) }}" alt="post image" class="post-image">
+
+        <div class="post-details">
+          <p><strong>Location:</strong> {{ post.location }}</p>
+          <p><strong>Description:</strong> {{ post.description }}</p>
+
+          <form method="POST" action="{{ url_for('main.respond_post', post_id=post.id) }}">
+            <label>Response Message</label><br>
+            <textarea name="response" rows="3" placeholder="Who’s coming, ETA, contact number..." required></textarea><br>
+            <button type="submit">Send Response</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="no-posts">No pending posts for your location.</p>
+  {% endif %}
+</div>
+{% endblock %}

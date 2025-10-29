@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Predict Species{% endblock %}
+
+{% block content %}
+<style>
+  /* Full page background */
+  body {
+    background: url("{{ url_for('static', filename='images/bg.jpg') }}") center/cover no-repeat;
+    height: 100vh;           /* makes it fill full viewport height */
+    width: 100%;
+    
+    color: #fff;
+    text-align: center;
+  }
+
+  h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+    color: #0a4c81;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  input[type="file"] {
+    background-color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    width: 260px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  button {
+    background: linear-gradient(135deg, #29bec4, #0d7746);
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    font-size: 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  button:hover {
+    background: linear-gradient(135deg, #ff6b6b, #ff9f43);
+    transform: scale(1.05);
+  }
+
+  .prediction-box {
+    margin-top: 30px;
+    text-align: center;
+  }
+
+  .prediction-box h3 {
+    color: #050505;
+    margin-bottom: 15px;
+  }
+
+  .prediction-box img {
+    max-width: 350px;
+    border-radius: 10px;
+    border: 2px solid #44dba9;
+  }
+</style>
+
+<h2>Predict Animal Species</h2>
+
+<form method="POST" enctype="multipart/form-data">
+  <input type="file" name="animal_image" accept="image/*" required>
+  <button type="submit">Upload & Predict</button>
+</form>
+
+{% if prediction %}
+  <div class="prediction-box">
+    <h3>Prediction: {{ prediction }}</h3>
+    {% if uploaded_image %}
+      <img src="{{ url_for('static', filename='uploads/' ~ uploaded_image) }}" alt="Uploaded Image">
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

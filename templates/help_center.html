@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Stray Animal Help{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    background: url("{{ url_for('static', filename='images/bg.jpg') }}") center center / cover no-repeat fixed;
+    font-family: 'Poppins', sans-serif;
+    color: #333;
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #093d6e;
+    font-size: 2rem;
+  }
+
+  .help-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: 40px;
+    flex-wrap: wrap;
+    padding: 20px 40px;
+  }
+
+  /* --- Left Section: Form --- */
+  .help-form {
+    background: rgba(255, 255, 255, 0.85);
+    padding: 25px 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    width: 400px;
+  }
+
+  .help-form label {
+    font-weight: 600;
+    display: block;
+    margin-top: 12px;
+  }
+
+  .help-form input[type="text"],
+  .help-form textarea,
+  .help-form input[type="file"] {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-top: 5px;
+    font-size: 14px;
+  }
+
+  .help-form button {
+    display: block;
+    margin: 20px auto 0;
+    background: linear-gradient(45deg, #1c92a7, #108d63);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.3s;
+  }
+
+  .help-form button:hover {
+    background: linear-gradient(45deg, #ff9966, #ff5e62);
+    transform: scale(1.05);
+  }
+
+  /* --- Right Section: Posts --- */
+  .posts-section {
+    flex: 1;
+    min-width: 400px;
+    max-width: 600px;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 25px 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+
+  .posts-section h3 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .post-card {
+    background: #fdfdfd;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+  }
+
+  .post-card img {
+    border-radius: 10px;
+    margin-bottom: 10px;
+    max-width: 100%;
+  }
+
+  .response-box {
+    background: #eefbee;
+    border-left: 4px solid #4caf50;
+    padding: 10px;
+    border-radius: 6px;
+  }
+</style>
+
+<h2>Report Stray Animal Needing Help</h2>
+
+<div class="help-container">
+  <!-- Left Form -->
+  <div class="help-form">
+    <form method="POST" enctype="multipart/form-data">
+      <label>Upload Image:</label>
+      <input type="file" name="image" accept="image/*" required>
+
+      <label>Location:</label>
+      <input type="text" name="location" placeholder="Enter location" required>
+
+      <label>Description:</label>
+      <textarea name="description" rows="3" placeholder="Describe the injury or help needed" required></textarea>
+
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+
+  <!-- Right Posts Section -->
+  <div class="posts-section">
+    <h3>Your Submitted Posts</h3>
+    {% if posts %}
+      {% for post in posts %}
+        <div class="post-card">
+          {% set imgname = (post.image_path.split('/')[-1] if '/' in post.image_path else post.image_path.split('\\')[-1]) %}
+          <img src="{{ url_for('static', filename='uploads/' + imgname) }}" alt="Post Image">
+          <p><strong>Location:</strong> {{ post.location }}</p>
+          <p><strong>Description:</strong> {{ post.description }}</p>
+          <p><strong>Status:</strong> {{ post.status }}</p>
+
+          {% if post.status == 'responded' %}
+            <div class="response-box">
+              <h4>Response from {{ post.center_name }}</h4>
+              <p>{{ post.response_details }}</p>
+            </div>
+          {% else %}
+            <p><em>Awaiting help center response...</em></p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="text-align:center;">You haven’t submitted any help requests yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

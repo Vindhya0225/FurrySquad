@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<style>
+  body {
+  background: url("{{ url_for('static', filename='images/dash.jpg') }}") center center / cover no-repeat fixed;
+  font-family: "Poppins", sans-serif;
+  color: #fff;
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.auth-container {
+  background: rgba(0, 0, 0, 0.65);
+  padding: 40px;
+  border-radius: 15px;
+  text-align: center;
+  width: 350px;
+  box-shadow: 0 4px 25px rgba(0,0,0,0.5);
+}
+
+.auth-container h2 {
+  font-size: 2rem;
+  color: #ffd166;
+  margin-bottom: 20px;
+  font-family: "Playfair Display", serif;
+}
+
+.auth-form label {
+  display: block;
+  text-align: left;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  margin-bottom: 15px;
+  outline: none;
+}
+
+.auth-form button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(45deg, #ffd166, #ff6b6b);
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.auth-form button:hover {
+  transform: scale(1.05);
+}
+
+</style>
+<div class="auth-container">
+  <h2>Login</h2>
+  <form method="POST" action="{{ url_for('main.login') }}" class="auth-form">
+    <label>Email</label>
+    <input type="email" name="email" required>
+
+    <label>Password</label>
+    <input type="password" name="password" required>
+
+    <button type="submit">Login</button>
+  </form>
+</div>
+{% endblock %}
